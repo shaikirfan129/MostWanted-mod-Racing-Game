@@ -1,3 +1,5 @@
-# Development Workflow
+# Development Documentation
 
-Document setup, scripts, testing, branch/commit conventions and release checks here.
+- [DEVELOPMENT_PLAN.md](./DEVELOPMENT_PLAN.md) — project target, engineering rules, 31-module sequence, map pipeline, verification gates and current project status.
+
+Update this index when additional development documents are added.
