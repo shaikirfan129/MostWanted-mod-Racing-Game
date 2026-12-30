@@ -379,7 +379,107 @@ A status must never be promoted merely because source code exists.
 6. Check all media files and third-party libraries' rights separately before any reuse.
 
 
-## 5. Future repository entries
+
+## 5. prashant371/velocity-rush
+
+**Status: Inspected**
+
+- **Repository:** https://github.com/prashant371/velocity-rush
+- **Inspected branch:** main
+- **Inspected tree commit:** 4a760c91c6b51e21e1bde2262367a6e2583b61f0
+- **Research date:** 2026-12-31
+- **Tree inventory:** 16 tracked files; recursive tree complete (truncated=false). Root includes README.md, index.html and css/style.css; js/ contains 13 JavaScript modules. GitHub repository size reported 59 KB.
+- **Role in HYDERA:** Reference for a modular, vanilla-JavaScript Three.js circuit racer with a custom arcade car controller, spline circuit generation, spline-following race AI, local garage/progression, procedural audio, weather and mobile/gamepad input.
+- **README describes:** 20 unlockable cars, nine tracks/environments, AI rivals, upgrades, five weather modes, eight power-ups, procedural Web Audio, effects and keyboard/touch/gamepad controls. These feature claims are recorded separately from what source inspection proves.
+
+### Files inspected
+
+- Complete recursive tree; README.md; index.html; css/style.css.
+- All 13 JavaScript module files: `js/config.js`, `main.js`, `game.js`, `car.js`, `physics.js`, `track.js`, `ai.js`, `input.js`, `garage.js`, `save.js`, `audio.js`, `particles.js`, `weather.js`, `ui.js`, `menu.js`.
+- Note: the tree contains 14 JS files (including menu.js); total repository tree is 16 files when README, index and CSS are counted.
+- No package.json, tests directory, assets directory or root LICENSE file was found in the complete tree. README links to MIT License/(`LICENSE`), but the target file is absent (404); code licence is therefore **declared by README but not confirmed by a root licence file**.
+
+### Verified technical findings
+
+1. **Modular classic-script architecture:** game responsibilities are split into separate files and loaded in explicit order from index.html after the Three.js r128 CDN script. Modules use global classes/constants and IIFEs (for example `CONFIG`, `RaceSession`, `Car`, `Track`, `AIController`, `PhysicsEngine`, `AudioEngine`, `HUD`, `GarageUI`, `MenuSystem`, `SaveSystem`). This is separation by file, but not ES modules/import-export or a TypeScript package architecture.
+2. **Bootstrap and UI:** index.html contains loading/menu/race-select/garage/leaderboard/settings/HUD/pause/result screens, canvas, race options and mobile controls. `main.js` performs a timed loading-screen sequence, loads saves/settings, initializes menu and installs resize/fullscreen/touch handlers. Loading progress is a staged UI sequence, not evidence of incremental asset loading.
+3. **Configuration-driven content:** `config.js` centralizes physics/gameplay/render/audio constants, difficulty multipliers, track definitions, vehicle definitions, upgrades, power-ups, body colours, AI names and weather parameters. It defines nine named track environments and 20 vehicle entries. Track layouts and car stats are configuration data, not externally-loaded track or vehicle assets.
+4. **Track representation:** `Track` builds a closed `THREE.CatmullRomCurve3` from hand-authored 3D control points, then samples it (240 segments for road ribbon) to create a road mesh, centre markings, curbs, barriers, start line and eight checkpoints. It places 40 coins and eight power-ups along the loop. There are nine hard-coded environment layouts. This is a closed racing circuit, not procedural open-world topology or a geographic road network.
+5. **Track mesh construction:** road ribbon vertices are generated from curve points and horizontal perpendicular normals; lane dashes and curb strips are separate buffer geometries. The circuit track width defaults to 14 world units. Barrier walls are built as many individual box meshes (180 segments per side), rather than an instanced barrier batch. Track environment scenery is generated with simple primitive buildings/trees and random placements around the spline.
+6. **Track spatial queries:** the physics module calls `track.getProgress(position)`, `getPositionAt(t)` and `getTangentAt(t)` to estimate nearest location and lateral offset from the spline. Track source includes sampled points / lookup facilities for route progress. The spline query is useful for circuit confinement and lap progression; it does not solve nearest-edge queries on a branching road graph.
+7. **Vehicle model:** `Car` generates a stylized car scene graph from box/cylinder primitives: body, skirts, front/rear bumpers, grille, cabin, windows, pillars, spoiler, four wheel groups, headlight lenses/spotlights, tail/brake lights, neon underglow and exhaust points. Different body dimensions are data-driven; no external GLTF/GLB vehicle assets are included.
+8. **Vehicle dynamics:** `Car.update(input, dt, weatherGrip, particles)` uses scalar speed plus a velocity vector and heading. It computes throttle/braking, drag, steering angle, drift angle, nitro, heading, position, visual pitch/roll, wheel spin, gear/RPM and power-up timing. Weather grip scales acceleration. This is a custom arcade kinematic/force-inspired controller, not a four-wheel suspension/tyre contact solver or a Rapier rigid-body vehicle.
+9. **Time-step details:** `RaceSession.start()` uses requestAnimationFrame and calculates normalized `dt = min(2.5, rawMs / 16.667)`, then passes it to systems. `Car.update` multiplies some values by dt, but the position update has an additional `dt * 0.016` factor and wheel rotation uses a fixed per-update increment. Other modules use inconsistent time units/scales (for example power-up timer `dt * 16` and weather/particles with per-update increments). This is **delta-scaled but not a fixed-step accumulator**; refresh-rate independence is not established, and timing consistency should be tested before reuse.
+10. **Custom physics/collisions:** `physics.js` provides car-car circle/sphere separation, a spline corridor clamp based on lateral offset, a ground-height floor check and emergency teleport back to the curve if too far off-track. It damages vehicles and generates sparks/audio on impacts. The track's visual barrier meshes are not used as individual rigid collision objects; the physics response confines a car relative to the spline. It is not a general rigid-body physics engine.
+11. **Lap/race progression:** `RaceSession` manages countdown/racing/paused/finished states, lap timing, checkpoint sets, position ranking, collection, rewards and result presentation. The player and AI each hold progress and checkpoint state. The lap-completion logic checks a progress wrap and a checkpoint-coverage threshold (70% of checkpoints).
+12. **AI behaviour:** `AIController` follows the circuit Catmull-Rom line using look-ahead points, adjusts speed around curve angles, applies difficulty tuning/error and includes behaviours described in source for overtaking/avoidance/nitro. Its planning domain is the current closed spline race line, not a road graph with branching route decisions, traffic lights or city navigation.
+13. **Garage and progression:** `garage.js` renders car selection, performance upgrade and customization panels. `config.js` defines 20 cars across classes and six upgrade definitions. `save.js` stores local player progression including currency/XP/level, car unlock/ownership, selected car, upgrades, per-car customization, settings, best laps, stats and leaderboard entries. Persistence is LocalStorage, not IndexedDB or a server-backed account.
+14. **Economy and rewards:** race results award coins/XP based on collected coins, lap count and final position, update career stats and best laps, and append leaderboard records stored locally. The repository does not provide a server-side verified/global leaderboard; README lists global leaderboard integration as a future enhancement.
+15. **Power-ups:** configuration defines eight types (nitro boost, coin magnet, repair, shield, double coins, slow motion, turbo and instant repair). Track spawns collectible power-up objects; car effects are implemented in the car/session systems. The existence of each config entry does not independently demonstrate all eight effects are balanced or bug-free.
+16. **Weather/environment:** `weather.js` manages sky colour, fog, ambient/directional/hemisphere lighting, tone-mapping exposure, night stars and rain/snow particles. `getGripMultiplier()` feeds weather-dependent grip into player movement. The environment tracks themselves remain simplified single-loop scenes with stylized primitive scenery.
+17. **Audio:** `audio.js` creates Web Audio nodes for a multi-oscillator engine sound tied to RPM, filtered noise for tyre screech/collisions, event tones, and a procedurally synthesized 32-second beat/bass/pad music buffer. It does not require a bundled audio catalogue. AudioContext startup is tied to browser interaction/resume handling.
+18. **Particles/effects:** `particles.js` creates smoke, nitro fire, sparks and skidmark meshes, and updates their motion/lifetime. Some effects allocate individual geometry/material/mesh objects per particle; skidmark cleanup disposes the geometry/material when capped, while expired skidmark update removes meshes. This is a visual-effects reference, but object allocation and lifecycle should be profiled before use at scale.
+19. **Input:** `input.js` handles keyboard state, touch press state and Gamepad API polling, exposing throttle/steering helpers and action states. index.html binds mobile buttons using touch events. Browser compatibility, simultaneous-touch edge cases and device-specific behaviour were not executed during this study.
+20. **HUD:** `ui.js` renders speedometer, RPM arc and minimap on 2D canvases, updates gear/nitro/health/lap/time/coins/power-up state, race order and FPS. The minimap is derived from sampled spline points and shows player/AI positions.
+21. **Rendering and performance:** Three.js r128 WebGLRenderer is created for the menu and race. Renderer pixel ratio is capped at 2; antialiasing is conditional on devicePixelRatio; shadows may be toggled from settings; PCFSoftShadowMap and ACES tone mapping are configured. No measured FPS or mobile device performance evidence was produced by this inspection. Barrier segments, scenery primitives, individual particles and duplicated menu/race renderers should be considered in a draw-call/resource audit.
+22. **Cleanup/lifecycle:** RaceSession and Car expose disposal paths; particle/weather objects also have cleanup routines. Menu background has its own renderer and animation lifecycle. Repeated race/menu transitions and GPU resource counts were not tested, so cleanup correctness is unverified.
+23. **Mode caveat:** menu offers Quick Race, Career, Time Trial and Endless Highway. `RaceSession` receives a mode string, but the README's future-enhancements list and code require closer runtime verification to establish each mode's distinct mechanics. Do not assume all menu mode labels represent separately complete game modes solely from the labels.
+24. **Source review caveats:** source inspection found a precedence issue in the menu's auto-track-selection condition (`!save.level >= selectedTrack.unlockLevel`), and input/time paths worth targeted validation. Record these as inspection flags, not confirmed runtime failures; no browser run was performed to demonstrate their impact.
+
+### HYDERA relevance
+
+| Velocity Rush reference | Useful study | HYDERA relevance |
+|---|---|---|
+| `js/config.js` | Central configuration for tunables, tracks, cars, upgrades and power-ups | M00 Architecture, M23 Garage, M24 Upgrades, M25 Events |
+| `js/track.js` | Catmull-Rom circuit sampling, ribbon mesh, normals, checkpoint placement and route progress | M10 Road Graph (math only), M11 Road Generator, M25 Racing Events |
+| `js/car.js` | Procedural car scene graph and arcade steering/drift/nitro feedback | M05 Vehicle Physics, M08 Driving Mechanics; visuals only as prototype reference |
+| `js/physics.js` | Spline corridor queries and simple car-car collision response | M03 Physics Integration as comparison only; HYDERA keeps Rapier |
+| `js/ai.js` | Look-ahead curve following, corner speed planning and opponent behaviour | M15 Traffic Navigation AI (racing-AI ideas only), M25 |
+| `js/input.js` | Unified keyboard/touch/gamepad state | M04 Input Framework, M07 HUD & Mobile Controls |
+| `js/garage.js`, `js/save.js` | Data-driven garage, progression, upgrades and local-save design | M23, M24, M26, M28 |
+| `js/weather.js`, `js/particles.js` | Weather grip modifiers and effect lifecycle | M16 Environment & Audio, M29 Performance |
+| `js/audio.js` | Procedural engine, tyre/collision SFX and synthesized background music | M16 Environment & Audio |
+| `js/ui.js` | Canvas speedometer/RPM/minimap and race-position HUD | M07 HUD & Mobile Controls |
+
+### Important limitations — do not mistake this for HYDERA's foundation
+
+- It is a **closed-circuit racing game**, not an open-world city racer.
+- The nine environments are hand-authored visual themes around closed Catmull-Rom loops; they are not nine geographically distinct open worlds or GIS-derived maps.
+- It has no OSM/Overpass importer, EPSG:32644 processing, sector grid, terrain pipeline or city road graph.
+- Its AI follows a racing spline; this is not street traffic routing or police pursuit AI.
+- Its custom car movement and corridor confinement are not the planned Rapier 3D physics integration.
+- LocalStorage progression does not replace HYDERA's IndexedDB save/recovery/versioning design.
+- No online multiplayer, network backend or server-authoritative leaderboards were identified; these are future README items.
+- No asset directory or external vehicle model pack was present in the complete tree. Most visual content is generated from Three.js primitives.
+- No build system, package manifest or automated test suite was present in the complete tree.
+
+### Licensing and reuse precautions
+
+- README states the repository is MIT licensed and links to `LICENSE`, but a root LICENSE file is absent (fetch returned 404). Treat MIT as **README-declared, not independently confirmed from a licence file**. Confirm with the owner before copying or adapting code.
+- Three.js r128 is loaded from cdnjs; its licence and CDN availability are separate from the repository's own declared licence.
+- Google Fonts Orbitron and Rajdhani are loaded remotely from Google Fonts; their licences/availability are separate.
+- No asset provenance register was found. Verify any externally sourced media, if added later, independently.
+- If permission/licensing is confirmed, preserve applicable copyright/licence terms and document source paths and modifications. Do not copy protected vehicle branding/trademarks.
+
+### Verification limits
+
+- **Inspected:** yes — complete recursive tree; README, HTML, CSS and all JavaScript modules were fetched and reviewed.
+- **Build checked:** no — no package.json/build system present; no local build performed.
+- **Tests checked:** no — no tests directory or test runner present in the complete tree.
+- **Runtime checked:** no — GitHub Pages demo not launched in a browser here.
+- **License checked:** README MIT claim inspected; no root LICENSE file available for confirmation.
+- **Adopted in HYDERA:** no. Research reference only; no code/assets copied.
+
+### Follow-up study before adopting ideas
+
+1. Run the published game on desktop and real Android browsers; measure FPS, draw calls, memory, heat and control behaviour.
+2. Audit frame-time consistency across all update paths; verify car motion, particle decay, wheel spin, weather and power-up timers at multiple refresh rates.
+3. Inspect spline lookup/projection complexity and the AI target-selection logic before designing analogous HYDERA helpers.
+4. Validate all menu modes, progression, upgrade effects and save/reset/migration behaviour in runtime.
+5. Keep circuit spline utilities separate from HYDERA's branching road graph. Retain the documented Rapier vehicle physics and IndexedDB persistence.
+
+
+## 6. Future repository entries
 
 Add new references below using the same structure. Keep one distinct entry per repository; do not merge findings from similarly named repositories.
 
@@ -389,3 +489,4 @@ Add new references below using the same structure. Keep one distinct entry per r
 | `ArnayG/redline` | Dependency-free multi-mode browser racer; vehicle dynamics, track math, AI, rendering, career and WebRTC | Inspected | This document, Section 2 |
 | `Avinashukla960/3d-Car-game` | Single-file Three.js driving prototype; procedural obstacles and NPC state machines | Inspected | This document, Section 3 |
 | `Ebinezer-cloud/TorqueVerse-3D` | Multi-mode Three.js racer; instanced cartoon city, traffic/pedestrians and Playwright checks | Inspected | This document, Section 4 |
+| `prashant371/velocity-rush` | Modular Three.js circuit racer; custom arcade vehicle, Catmull-Rom tracks, racing AI, garage, weather and audio | Inspected | This document, Section 5 |
