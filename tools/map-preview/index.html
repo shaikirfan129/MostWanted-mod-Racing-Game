@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Madhavpur Map Viewer · Rainford City</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="./viewer.css">
+</head>
+<body>
+  <header><div><p class="eyebrow">RAINFORD CITY · GEOGRAPHIC WORKBENCH</p><h1>Madhavpur Map Viewer</h1><p class="sub">OSM source layers · 500 m sector grid · browser preview</p></div><span class="status" id="status">Loading map layers…</span></header>
+  <main><aside>
+    <section><h2>Layers</h2><div id="layers" class="layers"></div></section>
+    <section><h2>Find a feature</h2><label class="sr-only" for="search">Search map features</label><input id="search" type="search" placeholder="Name, OSM ID, road…"><div id="results" class="results"><p class="muted">Load a layer to search its features.</p></div></section>
+    <section><h2>Map tools</h2><button id="fit">Fit loaded layers</button><button id="home">Madhavpur overview</button></section>
+    <section><h2>Feature details</h2><pre id="details">Select a feature on the map or from search results.</pre></section>
+    <p class="credit">Map data © OpenStreetMap contributors · ODbL</p>
+  </aside><div id="map" aria-label="Interactive Madhavpur map"></div></main>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="./viewer.js"></script>
+</body></html>
