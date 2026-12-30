@@ -1,0 +1,22 @@
+{
+  "coreBBoxWsen": [
+    78.36,
+    17.43,
+    78.42,
+    17.47
+  ],
+  "bufferMeters": 500,
+  "approxBufferedBBoxWsen": [
+    78.3552,
+    17.4255,
+    78.4248,
+    17.4745
+  ],
+  "workingCRS": "EPSG:32644",
+  "sectorSizeMeters": 500,
+  "fullCoverageSectorCount": 121,
+  "gridDimensions": "15 x 12 bounding grid; boundary-clipped sectors",
+  "initialPlayableCount": 20,
+  "playableSelection": "20 cells nearest the core study-area centre",
+  "note": "GeoJSON geometry covers the buffered rectangular envelope; review the district boundary against the uploaded blueprint before game generation."
+}
