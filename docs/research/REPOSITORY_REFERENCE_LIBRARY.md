@@ -200,9 +200,92 @@ A status must never be promoted merely because source code exists.
 4. Profile HYDERA target phones before adopting comparable visual/simulation complexity.
 5. Use Redline track math only as reference for local road-segment geometry; retain HYDERA's geographic road graph and sector pipeline.
 
+
+## 3. Avinashukla960/3d-Car-game
+
+**Status: Inspected**
+
+- **Repository:** https://github.com/Avinashukla960/3d-Car-game
+- **Inspected branch:** main
+- **Inspected tree commit:** 24bb680531601e00ddae3d2a79d54df19778d298
+- **Research date:** 2026-12-31
+- **Tree inventory:** exactly 2 tracked files: README.md and index.html (recursive tree complete, truncated=false). GitHub reported repository size 61 KB.
+- **Role in HYDERA:** Small Three.js prototype reference for a minimal browser 3D driving scene, simple follow camera, primitive car construction, procedural obstacle placement and basic NPC state machines.
+- **Project described by README:** A browser-based 3D driving game with a 500×500 grass map, pedestrians, trees and a giant chaser NPC.
+
+### Source files inspected
+
+- README.md — project description, controls, feature claims, run instructions, project structure and MIT licence declaration.
+- index.html — complete game source, inline styling, Three.js CDN import and inline ES module containing initialization, scene construction, car mesh, obstacles/NPCs, keyboard controls, movement, collisions, camera and animation loop.
+
+### Verified implementation findings
+
+1. **Single-file architecture:** all game logic, rendering, mesh creation, collision logic, NPC behaviour and the animation loop live in one index.html. There are no source directories, build scripts, package manifest, tests or asset folders in the inspected tree.
+2. **Rendering dependency:** index.html loads Three.js r128 from cdnjs as a global script, then reads window.THREE from an inline type=module script. Despite the README saying no dependencies/build tools, runtime rendering depends on network access to that CDN unless Three.js is separately supplied.
+3. **Scene setup:** creates a Three.js Scene with sky-blue background and fog, PerspectiveCamera (75-degree FOV), WebGLRenderer with antialiasing, PCF soft shadows, ambient and directional lighting. Directional shadow map is configured at 2048×2048 and the light target follows the player car.
+4. **World geometry:** creates a 500×500 PlaneGeometry grass surface. Places up to 150 procedurally generated trees and 50 pedestrian groups randomly across a roughly 480×480 coordinate spread, with a start-area exclusion radius. Adds one chaser NPC at a fixed starting position. This is a flat bounded test arena, not an open-world road/city map.
+5. **Vehicle mesh:** builds a car from primitive BoxGeometry and CylinderGeometry meshes, with cabin, wheels, grille, mirrors and emissive head/brake/reverse light materials. The car is not a scanned or detailed vehicle model; it is a group of primitive meshes.
+6. **Driving model:** vehicle motion uses scalar forward velocity and turnRate. Arrow keys apply fixed per-frame acceleration and steering rates, velocity is multiplied by a friction factor when coasting, reverse is capped separately, and steering turn rate self-centres using damping. Steering sensitivity is reduced with speed. This is an arcade prototype model, not a tyre/contact/rigid-body vehicle simulation.
+7. **Frame-rate coupling:** acceleration, friction, steering damping, NPC movement probabilities, turn increments, fall animation and chase movement are applied per animation frame, not scaled by elapsed time. Consequently behaviour and effective speed can vary with refresh rate or frame rate. There is no fixed-step accumulator or delta-time integration in the inspected loop.
+8. **Collision model:** collision is approximated by distance between object positions against the sum of collisionRadius values. Trees cause a bounce-back velocity response; pedestrians switch to fallen state and slow the car; first contact with the chaser switches it from wandering to chasing. This is a basic circular proximity test, not mesh/OBB collision or physics-engine contact.
+9. **Pedestrian AI:** each pedestrian has a simple wander behaviour, a per-frame random turn chance, forward movement, boundary reversal and a fallen state animated by rotating the group.
+10. **Chaser AI:** the oversized humanoid NPC begins wandering, changes to chasing on first contact with the car, turns toward the car using angle interpolation, then advances at a fixed chase speed. It is a simple reactive state machine without pathfinding, obstacle avoidance, perception cones or tactical pursuit.
+11. **Camera:** the chase camera transforms a fixed offset by the car world matrix, linearly interpolates camera position, then looks at the car. It is a simple smoothing technique; the source does not implement collision avoidance, spring-damper dynamics or camera modes.
+12. **Lighting behaviour:** headlight emissive intensity is toggled while accelerating, brake lights while braking/coasting, and reverse lights when reversing. The README describes these as animated lights; the source toggles material emission rather than showing a full dynamic headlight beam system.
+13. **Input and UI:** keyboard arrows only. README explicitly lists mobile touch/joystick controls, sound, score, roads/buildings, multiple chasers and minimap as possible improvements, so these should be considered absent in this version.
+14. **Demo and deployment:** README provides a GitHub Pages live link and says the HTML can be opened directly. Since Three.js is fetched from a CDN, offline use without a cached dependency is not established.
+15. **Licence:** README declares MIT. The inspected tree has no separate LICENSE file, so this is a README-level licence declaration rather than a verified canonical licence file. Confirm the owner's intended licence before reuse and preserve attribution/notices if relying on that declaration.
+
+### HYDERA relevance
+
+| Reference | Useful lesson | HYDERA application |
+|---|---|---|
+| Three.js scene setup in index.html | Minimal scene/camera/renderer initialization and fog/lighting baseline | M02 Rendering & Runtime |
+| createCar() | Grouping body, cabin, wheels, lights and small details into a vehicle scene graph | Vehicle visual prototype/asset pipeline |
+| updateGame() | Basic velocity, friction, reverse and speed-sensitive steering concept; use only as a prototype baseline | M05 Vehicle Physics, M08 Driving Mechanics |
+| createTree() and world placement loops | Procedural primitive obstacle generation and deterministic placement opportunity | M12 Terrain & Building Generator, M13 World Streaming |
+| createPerson(), createChaserNPC() | Explicit small NPC state machines and contact-triggered state transitions | General AI prototyping; not a police AI solution |
+| collisionRadius proximity checks | Cheap broad-phase/proximity prototype idea | M03 Physics Integration (replace with Rapier/robust collision) |
+| camera offset transformed by car matrix | Simple chase-camera coordinate technique | M06 Camera System |
+
+### Limitations for HYDERA
+
+- The map is a single flat 500×500 grass plane, with no road network, buildings, terrain elevation, water, district layout or geographic data.
+- No OSM ingestion, map sectorization, spatial streaming, route graph or road mesh generation exists.
+- Vehicle dynamics are per-frame scalar velocity/turn-rate logic, not a four-wheel, tyre, suspension or rigid-body simulation.
+- No delta-time handling or fixed-step physics; frame-rate independence is not implemented.
+- No mobile controls, touch UI, gamepad, audio, save system, career, races, traffic system, police, multiplayer or minimap is implemented in the inspected source.
+- Pedestrian and chaser AI are very simple local state machines; there is no navmesh/road graph pathfinding or obstacle-aware movement.
+- Collision is position-distance/radius based and has no physical contact solver.
+- Procedural tree/person placements use Math.random with no recorded seed, so the world is not reproducible from a fixed seed.
+- The CDN dependency means direct local launch is not fully self-contained/offline.
+
+### Licensing and reuse precautions
+
+- README declares MIT, but the tree contains no separate LICENSE file. Treat the licence as README-stated and confirm the author's intent before incorporating code.
+- Three.js r128 is loaded externally from cdnjs; its licence and hosting terms are separate from the repository's own code licence.
+- No bundled 3D art or external asset catalogue was found; scene geometry is constructed from Three.js primitives in code.
+- Record the repository URL, file path, licence declaration and any modifications if code is later adapted.
+
+### Verification limits
+
+- **Inspected:** yes — complete two-file repository tree and the full README and index.html.
+- **Build checked:** not applicable / not run; no build system or package manifest is present.
+- **Tests checked:** no test suite exists in the inspected tree.
+- **Runtime checked:** no — source inspection only; the GitHub Pages demo was not launched in a browser here.
+- **License checked:** README declares MIT; no root LICENSE file was present.
+- **Adopted in HYDERA:** no. Research reference only.
+
+### Follow-up research
+
+1. Use this only as a minimal Three.js scene and NPC-state-machine reference, not as the HYDERA world or driving foundation.
+2. For HYDERA, replace the per-frame movement with the planned unified requestAnimationFrame loop plus fixed-step Rapier updates and input sampling.
+3. Use the existing geographic pipeline and sector graph for Rainford City rather than generating a random flat grass plane.
+4. If considering code reuse, first confirm the README MIT declaration with the author and vendor Three.js locally or retain a deliberate, documented CDN dependency policy.
+
 ---
 
-## 3. Future repository entries
+## 4. Future repository entries
 
 Add new references below using the same structure. Keep one distinct entry per repository; do not merge findings from similarly named repositories.
 
@@ -210,3 +293,4 @@ Add new references below using the same structure. Keep one distinct entry per r
 |---|---|---|---|
 | `marginsystems/racing-game-starter` | Browser drift racer; vehicle simulation and rendering | Inspected | This document, Section 1 |
 | `ArnayG/redline` | Dependency-free multi-mode browser racer; vehicle dynamics, track math, AI, rendering, career and WebRTC | Inspected | This document, Section 2 |
+| `Avinashukla960/3d-Car-game` | Single-file Three.js driving prototype; procedural obstacles and NPC state machines | Inspected | This document, Section 3 |
