@@ -479,7 +479,77 @@ A status must never be promoted merely because source code exists.
 5. Keep circuit spline utilities separate from HYDERA's branching road graph. Retain the documented Rapier vehicle physics and IndexedDB persistence.
 
 
-## 6. Future repository entries
+
+## 6. wayneeffect/Gemini-3D-Car-Racing-Game
+
+**Status: Inspected**
+
+- Repository: https://github.com/wayneeffect/Gemini-3D-Car-Racing-Game
+- Branch: main; inspected tree commit: ef71ac502e4d51fa2be6b383f1cdc490f0bc5661
+- Research date: 2026-12-31.
+- Complete tree: 3 files — LICENSE, README.md, index.html. No separate JS/CSS modules, assets, package manifest, build scripts or tests.
+- Full README, root MIT LICENSE and full 10,480-byte index.html inspected.
+
+### Verified implementation
+
+1. The application is a single HTML file with inline CSS and JavaScript. It loads Three.js r128 from cdnjs. There is no bundler, TypeScript or module graph.
+2. Scene setup uses a Three.js Scene, 60-degree PerspectiveCamera (near 0.1, far 1000), antialiased WebGLRenderer, shadow mapping, ambient and directional lighting.
+3. Ground is a 2000 × 2000 PlaneGeometry, rotated horizontal, green and shadow-receiving.
+4. One closed Catmull-Rom curve is authored from nine THREE.Vector3 control points. The visual circuit is a TubeGeometry sampled at 200 segments, radius 12 and 12 radial segments, flattened vertically with scale.y=0.05 and placed at y=0.05. This is a tube approximation, not a road ribbon built from centreline offsets/normals and not a collision road.
+5. Scenery attempts 100 tree meshes using shared ConeGeometry and MeshStandardMaterial. Each uses random polar angle and radius 50–250; trees within 30 units of origin are skipped. Math.random means the layout is not deterministic.
+6. The vehicle is a THREE.Group of primitive meshes: red 2.5×1×5 chassis, 2×0.8×2.5 cabin and four cylinder wheels of radius 0.5 and width 0.6. Wheel geometry/material are shared. Front wheels receive fixed visual steering rotations.
+7. The car starts at (0,0,20), heading angle zero. There are no AI opponents, traffic, checkpoints, lap/race progression, garage, upgrades, damage, police, minimap or saving.
+8. Input uses global keydown/keyup listeners and four booleans; WASD and arrow keys drive. No touch, pointer, Gamepad API, input-focus filtering or explicit browser-default prevention is present.
+9. Driving uses scalar speed and heading. Constants: max forward 60, reverse limit 30, acceleration 0.5/update, braking 0.8/update, passive friction 0.15/update, steering increment 0.04 radians/update. Steering only occurs above absolute speed 0.1 and reverses direction in reverse motion. Translation uses sin/cos(heading) × speed × delta.
+10. THREE.Clock.getDelta() is read, but acceleration, braking, friction and heading increments are not delta-scaled. Translation and wheel spin are. There is no fixed-step accumulator or delta clamp, so handling depends on update frequency.
+11. Wheels spin using speed × delta divided by radius 0.5. Front wheel visual steering is fixed at ±0.4 radians based on input, not calculated from a tyre/steering model. No wheel contact, suspension, tyre slip or physical wheel solver exists.
+12. Chase camera targets 12 units behind the heading and 5 units above the car; it looks 4 units ahead and 1 unit above. Camera positions interpolate with a fixed 0.1 factor per rendered frame, so smoothing is frame-rate dependent.
+13. HUD contains only rounded absolute scalar speed, labelled km/h. No conversion from world units to km/h is defined, so the unit is nominal, not calibrated.
+14. Resize updates camera aspect/projection and renderer size. No device-pixel-ratio cap, adaptive quality, context-loss handling or explicit renderer disposal is present.
+15. Three.js meshes share tree geometry/material, but each tree is an individual Mesh. Shadows are enabled with a 1024² directional shadow map. No FPS, draw-call, memory or Android performance measurements were made.
+16. Root LICENSE was read and contains MIT License, copyright 2026 Elden Wayne Whalen III. Preserve its copyright and permission notice for covered code. Three.js is a separate third-party dependency.
+
+### HYDERA relevance
+
+| Source | Study value | HYDERA modules |
+|---|---|---|
+| Minimal Three.js bootstrap | Scene/camera/light/renderer arrangement | M01/M02 prototype reference |
+| Catmull-Rom control points | Closed circuit authoring | M25 only; not branching M10 urban topology |
+| Flattened TubeGeometry | Fast visual loop prototype | M11 comparison only; replace with road ribbon/junction/collision pipeline |
+| Primitive car group | Simple procedural visual assembly | M05/M08 visual prototyping only |
+| Scalar driving | Baseline arcade feel | M08 only; not Rapier physics |
+| Chase-camera interpolation | Basic heading-relative follow camera | M06; improve with delta-aware smoothing and obstruction handling |
+| Shared tree geometry/material | Basic resource reuse | M12/M29; evaluate instancing/chunking |
+
+### Limitations and source flags
+
+- Tiny single-loop prototype, not a complete racer or open-world game.
+- No GIS, road graph, intersections, lanes, world streaming or terrain source pipeline.
+- Flattened tube is not production road/collision geometry.
+- Movement and camera smoothing are frame-rate dependent.
+- Speed display is not physically calibrated.
+- Keyboard only; no tests, build tooling, asset pipeline or measured performance.
+
+These are source-inspection findings, not claims of runtime-observed failures.
+
+### Verification
+
+- Inspected: complete tree, README, LICENSE and full HTML source.
+- Build checked: no; no build system/package manifest.
+- Tests checked: no; no test suite.
+- Runtime checked: no; hosted demo not launched.
+- License checked: root MIT License read.
+- Adopted: no code/assets copied.
+
+### Follow-up before adoption
+
+1. Run on desktop and Android browsers; inspect steering, camera and rendering stability.
+2. If using the circuit idea, build sampled centreline road ribbons, normals, shoulders, boundaries and collision geometry rather than a flattened tube.
+3. Convert controls and camera smoothing to fixed-step or consistently delta-aware updates.
+4. Calibrate speed against a documented world scale.
+5. Keep circuit splines separate from Rainford's branching OSM-derived road graph.
+
+## 7. Future repository entries
 
 Add new references below using the same structure. Keep one distinct entry per repository; do not merge findings from similarly named repositories.
 
@@ -490,3 +560,4 @@ Add new references below using the same structure. Keep one distinct entry per r
 | `Avinashukla960/3d-Car-game` | Single-file Three.js driving prototype; procedural obstacles and NPC state machines | Inspected | This document, Section 3 |
 | `Ebinezer-cloud/TorqueVerse-3D` | Multi-mode Three.js racer; instanced cartoon city, traffic/pedestrians and Playwright checks | Inspected | This document, Section 4 |
 | `prashant371/velocity-rush` | Modular Three.js circuit racer; custom arcade vehicle, Catmull-Rom tracks, racing AI, garage, weather and audio | Inspected | This document, Section 5 |
+| `wayneeffect/Gemini-3D-Car-Racing-Game` | Single-file Three.js racer; TubeGeometry circuit, primitive car, scalar arcade motion and chase camera | Inspected | This document, Section 6 |
