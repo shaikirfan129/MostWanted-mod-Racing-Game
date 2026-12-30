@@ -1,0 +1,23 @@
+{
+  "coreBBoxWsen": [
+    78.36,
+    17.43,
+    78.42,
+    17.47
+  ],
+  "bufferMeters": 500,
+  "approxBufferedBBoxWsen": [
+    78.3552,
+    17.4255,
+    78.4248,
+    17.4745
+  ],
+  "workingCRS": "EPSG:32644",
+  "sectorSizeMeters": 500,
+  "fullCoverageSectorCount": 192,
+  "gridDimensions": "16 x 12 UTM-aligned bounding grid",
+  "initialPlayableCount": 20,
+  "playableSelection": "20 cells nearest the buffered study-area centre",
+  "geometry": "500 m square cells in WGS84 coordinates; cells cover the buffered rectangular envelope and are not clipped to a district polygon",
+  "generator": "scripts/generate_sectors.py"
+}
