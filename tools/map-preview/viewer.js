@@ -3,13 +3,13 @@
   const map=L.map('map',{preferCanvas:true}).setView(center,14);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:20,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'}).addTo(map);
   const definitions=[
-    ['roads','Roads','/public/world-data/madhavpur/roads.geojson','#e6a64c'],
-    ['buildings','Buildings','/public/world-data/madhavpur/buildings.geojson','#8796aa'],
-    ['water','Water','/public/world-data/madhavpur/water.geojson','#4ba6d8'],
-    ['landuse','Land use','/public/world-data/madhavpur/landuse.geojson','#c4a66a'],
-    ['green_areas','Green areas','/public/world-data/madhavpur/green_areas.geojson','#63a77a'],
-    ['rail','Rail / metro','/public/world-data/madhavpur/rail.geojson','#b58bd5'],
-    ['sectors','500 m sectors','/map/madhavpur-acquisition/sectors/madhavpur_500m_sectors.geojson','#e66b78']
+    ['roads','Roads','../../public/world-data/madhavpur/roads.geojson','#e6a64c'],
+    ['buildings','Buildings','../../public/world-data/madhavpur/buildings.geojson','#8796aa'],
+    ['water','Water','../../public/world-data/madhavpur/water.geojson','#4ba6d8'],
+    ['landuse','Land use','../../public/world-data/madhavpur/landuse.geojson','#c4a66a'],
+    ['green_areas','Green areas','../../public/world-data/madhavpur/green_areas.geojson','#63a77a'],
+    ['rail','Rail / metro','../../public/world-data/madhavpur/rail.geojson','#b58bd5'],
+    ['sectors','500 m sectors','../../map/madhavpur-acquisition/sectors/madhavpur_500m_sectors.geojson','#e66b78']
   ];
   const layers=new Map(), features=[];
   const status=document.getElementById('status'), layerRoot=document.getElementById('layers');
