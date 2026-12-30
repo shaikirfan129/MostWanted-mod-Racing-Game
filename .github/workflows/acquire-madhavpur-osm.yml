@@ -1,5 +1,8 @@
 name: Acquire Madhavpur OSM layers
 on:
+  push:
+    branches:
+      - feature/madhavpur-map-viewer
   workflow_dispatch:
   schedule:
     - cron: "20 2 1 * *"
