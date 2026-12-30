@@ -200,6 +200,25 @@ Treat this as a minimal single-file Three.js prototype, useful for studying basi
 
 Do not use its tube track as an urban road-network representation, its scalar motion as vehicle physics, or its random scenery as reproducible world generation. The repository has a root MIT License; Three.js remains a separately licensed CDN dependency. No code/assets have been adopted.
 
+
+## 9D. External optimization reference: threejs-game-optimization
+
+Research record: [iniGlowee/threejs-game-optimization](https://github.com/iniGlowee/threejs-game-optimization), documented in `docs/research/REPOSITORY_REFERENCE_LIBRARY.md`, Section 7.
+
+Use this as an optimization playbook, not as a complete engine. Its before/after numbers are reported from the author's own content-heavy scenes and are not HYDERA benchmarks.
+
+- M02/M29/M30: add `renderer.info` counters (calls, triangles, textures, geometries, programs) and rolling p50/p95/p99 frame-time measurements before optimization; record reproducible device/scene conditions.
+- M02/M29: cap device pixel ratio and expose quality tiers; benchmark the default on real Android devices.
+- M12/M29: audit GLTF materials and only strip `KHR_materials_specular` where the material does not need physical-only features.
+- M12/M13/M29: freeze transforms for truly static subtrees after placement; exclude skinned/animated objects and preserve root movement.
+- M03/M06/M11/M12/M29: use `three-mesh-bvh` for repeatedly raycast static geometry and cache a narrow visible/non-skinned candidate list with explicit invalidation.
+- M06/M12: consider Bayer dither near-occluder fade for third-person camera obstruction; verify shader chunks against HYDERA's pinned Three.js version.
+- M01/M12/M29/M30: evaluate KTX2/Basis texture compression and content-hash build caching when the asset pipeline exists; handle alpha cutouts separately.
+
+Before adopting the helpers, validate their caveats: static raycast cache invalidation is manual; parent visibility is not explicitly checked by the sample candidate filter; prototype patching for BVH is global; freezing a subtree containing any bone/skinned mesh skips the whole subtree; shader injection is Three.js-version sensitive; and glTF specular removal changes material semantics. Build and runtime tests are still required.
+
+No code or assets have been copied. Adopt optimizations incrementally, one at a time, and preserve a before/after measurement for each change.
+
 ## 10. Current project status
 
 | Area | Status |
