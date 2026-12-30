@@ -152,6 +152,23 @@ For each module, record the relevant evidence:
 
 The exact commands will be defined in M01 when the project toolchain exists. Do not document commands as runnable before they have been added and verified.
 
+## 9A. External implementation reference: TorqueVerse 3D
+
+Research record: [Ebinezer-cloud/TorqueVerse-3D](https://github.com/Ebinezer-cloud/TorqueVerse-3D), documented in `docs/research/REPOSITORY_REFERENCE_LIBRARY.md`, Section 4.
+
+Use this repository as a **study reference**, not as a replacement foundation. Relevant ideas to evaluate when their HYDERA modules are implemented:
+
+- M02/M13: spatial chunk groups, instanced primitive batches, frustum/distance visibility and explicit disposal.
+- M12: primitive building composition and atlas-based signage as a low-cost visual prototyping method; keep HYDERA's GIS-derived footprints and source attributes.
+- M14/M15: separate dynamic actor rendering from static city geometry; compare its local traffic/walker simulation with graph/lane-based navigation.
+- M05/M08: arcade driving feedback, drift/nitro/airborne effects as feel references only; HYDERA retains the documented Rapier physics boundary.
+- M06: camera mode and speed-FOV patterns.
+- M16: procedural Web Audio sound/music synthesis.
+- M28: browser-local persistence patterns, subject to HYDERA's IndexedDB/versioning contract.
+- M30: deterministic simulation hooks and Playwright checks for controls, mode transitions, mobile layout, collisions and resource lifecycle.
+
+Do not copy the reference's hand-authored regular city grid as a substitute for OSM-derived Madhavpur roads, or its custom arcade movement as a replacement for Rapier integration. Its code is MIT-licensed, but assets/media and the Three.js CDN dependency require separate provenance/license review. No TorqueVerse code/assets have been adopted.
+
 ## 10. Current project status
 
 | Area | Status |
