@@ -169,6 +169,22 @@ Use this repository as a **study reference**, not as a replacement foundation. R
 
 Do not copy the reference's hand-authored regular city grid as a substitute for OSM-derived Madhavpur roads, or its custom arcade movement as a replacement for Rapier integration. Its code is MIT-licensed, but assets/media and the Three.js CDN dependency require separate provenance/license review. No TorqueVerse code/assets have been adopted.
 
+## 9B. External implementation reference: Velocity Rush
+
+Research record: [prashant371/velocity-rush](https://github.com/prashant371/velocity-rush), documented in `docs/research/REPOSITORY_REFERENCE_LIBRARY.md`, Section 5.
+
+Evaluate this reference only for its circuit-racing subsystems and supporting browser UX:
+
+- M05/M08: procedural car scene-graph construction and arcade driving feedback; not a replacement for Rapier vehicle contact/physics.
+- M10/M11/M25: Catmull-Rom closed-circuit sampling, ribbon mesh generation, route progress and checkpoint ideas; do not use its closed spline as Rainford's branching urban road graph.
+- M15: look-ahead and corner-speed planning for racing opponents; do not mistake it for graph-routed traffic or police pursuit.
+- M04/M07: keyboard/touch/gamepad input state patterns.
+- M16: Web Audio procedural engine/SFX/music and weather-related grip/audio effects.
+- M23/M24/M26/M28: configuration-driven cars, upgrades, rewards and LocalStorage progression as a design reference only; HYDERA keeps IndexedDB and versioned recovery.
+- M30: no reusable automated test suite was present; runtime-test its timing, input and progression behaviour before relying on its claims.
+
+Important source caveats: the update loop is delta-scaled but not a fixed-step accumulator; some update paths use inconsistent time units. The physics uses spline-corridor confinement and simplified car-car collision, not a general rigid-body solver. Nine environments are authored circuit themes, not real city maps. README declares MIT, but the root LICENSE file was absent, so code reuse requires licence confirmation. No code or assets have been adopted.
+
 ## 10. Current project status
 
 | Area | Status |
