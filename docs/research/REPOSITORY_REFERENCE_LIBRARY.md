@@ -32,7 +32,7 @@ A status must never be promoted merely because source code exists.
 
 ## 1. marginsystems/racing-game-starter
 
-<badge>Inspected</badge>
+**Status: Inspected**
 
 - **Repository:** [marginsystems/racing-game-starter](https://github.com/marginsystems/racing-game-starter)
 - **Inspected ref:** `main` (repository tree and files as inspected on 2026-12-31; no immutable commit SHA was recorded)
