@@ -285,7 +285,101 @@ A status must never be promoted merely because source code exists.
 
 ---
 
-## 4. Future repository entries
+
+## 4. Ebinezer-cloud/TorqueVerse-3D
+
+**Status: Inspected**
+
+- **Repository:** https://github.com/Ebinezer-cloud/TorqueVerse-3D
+- **Inspected branch:** main
+- **Inspected tree commit:** 04885c5218c975550800fbef0aa8c9c0d10775e2
+- **Research date:** 2026-12-31
+- **Tree inventory:** 12 tracked files across root, assets/ and tests/; recursive tree complete (truncated=false). GitHub repository size reported 198 KB.
+- **Role in HYDERA:** Reference for a plain-JavaScript Three.js browser driving game with several modes, a procedurally composed cartoon city, batched/instanced city geometry, light city traffic and pedestrians, responsive touch UI, persistent records and browser integration testing.
+- **Project README describes:** Forest & River Playground, Dusk Circuit Race and Toon City, with arcade driving, AI rivals, traffic, pedestrians, collectibles, stunts, garage paint, audio, multiple cameras, lighting modes, graphics tiers, minimap and PWA support.
+
+### Files inspected
+
+- `README.md`, `LICENSE`, `progress.md`, `claude-review.md`
+- `index.html` (full 264,583-character source fetched; large source was examined in focused line ranges and key function regions)
+- `assets/toon-city-world.js`
+- `assets/toon-city-life.js`
+- `tests/toon-city-check.mjs`
+- `sw.js`, `manifest.json`, `capacitor.config.json`
+
+### Verified technical findings
+
+1. **Single-page core with two city subsystems:** most menus, scene setup, vehicle, modes, physics, camera, audio, UI, save handling and shared game loop are in one large `index.html`. Toon City construction is separated into `assets/toon-city-world.js`; animated traffic and pedestrians are separated into `assets/toon-city-life.js`. This is still a global-script architecture rather than a modular TypeScript/build-based app.
+2. **Runtime stack:** Three.js r128 is loaded from cdnjs as a global script. The application uses plain JavaScript/HTML/CSS and WebGLRenderer. The README's no-traditional-engine approach is accurate; the CDN remains an external runtime dependency. No package.json/build configuration was present in the complete tree.
+3. **Three distinct modes:** menu and URL routing expose forest (`forest` / legacy `city` alias), circuit race (`race`) and Toon City (`tooncity` / `town`). A `highway` mode parameter is present but its route branch is empty in the inspected entry logic; separate highway-related code exists in the large page, so availability should not be assumed without runtime checks.
+4. **Vehicle presentation:** `createBrunoBuggy()` builds a detailed stylized off-road buggy from Three.js primitives and grouped meshes: chassis, body, bullbar, lights, cabin/glass, roll cage, wheels and nitro exhaust effects. It is a procedural visual model, not a licensed external vehicle asset.
+5. **Simulation timing:** the current `stepGame(dt)` runs a 1/60-second fixed step through an accumulator, clamps frame catch-up, and pauses simulation when paused. `window.advanceTime(ms)` switches to manually advanced fixed steps for deterministic testing. This is more robust than per-render-frame movement; not all auxiliary systems have been proven deterministic.
+6. **Player movement:** `updatePlayer(dt)` normalizes many movement increments against a 60 Hz baseline using a clamped factor `k`. This is a fixed-step arcade controller, not a wheel-by-wheel tyre model or a full rigid-body vehicle simulation. Vehicle movement includes acceleration/braking/reverse, steering, drift/handbrake, nitro, airborne motion, surface/obstacle interactions, skid/smoke effects and impact responses.
+7. **Camera:** four views are implemented in the camera update path: chase, isometric, top-down and bumper. Chase view interpolates heading and position, speed influences field of view, manual yaw/pitch and zoom modify framing, and screen shake is supported.
+8. **City geometry generation:** `createToonCityWorld(THREE, scene)` creates a hand-authored 820-ish-unit toy city from primitive geometry. Seven road coordinates create a rectilinear road grid; 6×6 blocks contain parks/plaza or buildings. Named areas include Central Square, Harbor Walk, Sunbeam Park, Pastel Village and Pool Club. Building facades, shopfronts, awnings, roof treatments, park props, a clock tower, waterfront promenade, boats, hills and road markings are programmatically assembled.
+9. **Deterministic city layout:** city placement uses a deterministic sine/hash-style `random(n)` function for repeatable geometry variation. The city is hand-composed from authored layout rules, not generated from GIS/OSM, terrain data or a seeded procedural road network.
+10. **Geometry batching/visibility:** the city groups primitive instances by geometry type and spatial chunk, uses `THREE.InstancedMesh` with per-instance colors, builds a shared 1024×1024 canvas texture atlas for shop/landmark signs, and batches sign geometry by chunk. Chunk groups are culled by player distance and camera frustum; broad ground/water chunks remain visible. Shadow proxies use instanced boxes rather than rendering all facade details into the shadow map.
+11. **Resource lifecycle:** world and life modules expose `dispose()`; world disposal releases instanced meshes where supported, owned geometries/materials/textures and chunk groups. Life module owns its geometry/material batches and removes its root. The integration test attempts to detect GPU geometry/texture growth across repeated city entries. Source inspection alone does not prove the lifecycle test passes.
+12. **City population:** `createToonCityLife` initializes 42 traffic vehicles and 96 pedestrian agents. The module uses deterministic LCG-style random state for population and shared GPU batches (the source header describes 11 GPU batches). Traffic and pedestrian updates are separate from static city construction. Player/traffic collision resolution sweeps movement against nearby traffic boxes; pedestrians react to horn/player proximity. This is local movement logic, not full road-graph navigation or pedestrian pathfinding.
+13. **Graphics/performance controls:** mobile detection adjusts antialiasing, pixel ratio and shadow type/resolution. User-facing quality tiers adjust city visibility/shadow proxy behaviour and rendering settings. The city is optimized with instance batching and chunk culling, but no independently measured FPS/device profile was produced in this inspection.
+14. **Persistence:** a `PersistenceManager` stores gameplay records and selected paint in browser storage, including best lap/score, collected stars and other record fields. Settings/records are updated through manager methods and reflected in menu UI. Storage schema/migration and cross-device sync are not provided.
+15. **Audio:** `SoundEngine` uses Web Audio API synthesis for effects/engine feedback; `ArcadeBGMSequencer` synthesizes bass/lead patterns with oscillators and filters. Speed and nitro modulate tempo/filter behaviour. README calls this procedural radio; this is synthesised browser audio, not a licensed recorded music catalogue.
+16. **Browser test strategy:** `tests/toon-city-check.mjs` uses Node's assert and Playwright, supports a supplied Playwright package path, launches Chromium with WebGL/SwiftShader flags, and drives a test mode using `advanceTime`. It contains checks for mode menu, city load/render, driving/steering/nitro, pause/resume, reset, camera cycling, world disposal/resource growth, regression to other modes, graphics tiers, traffic/walker movement, horn reactions, collisions, all 16 city stars, landmarks, mobile touch controls, portrait layout and browser errors. These are test definitions only; this study did not execute them.
+17. **PWA/mobile packaging:** `manifest.json` defines standalone landscape display; `sw.js` uses network-first for game documents with cache fallback and cache-first for other resources, with a pinned Three.js CDN URL. `capacitor.config.json` exists with `webDir: "."`, but no Android project or package manifest exists in the inspected tree; presence of config does not prove a buildable APK workflow.
+18. **Review history:** `claude-review.md` records an earlier playability audit and claims subsequent fixes to frame-rate handling, collision response, ramp gating, AI collisions/rubber-banding, lap sectors, nitro regeneration, camera FOV/audio/pause, bridge surfaces, collider registration and service-worker update strategy. That review's status and historical claims are corroborating project documentation, not independent test evidence. It also reports earlier mobile foliage draw-call concerns; current Toon City uses instancing, while older forest foliage may have different performance characteristics.
+19. **Project progress note:** `progress.md` records a 2026-09-09 Toon City brief and the intent to validate desktop/mobile screenshots, controls, collisions, mode switches, render counters and errors. It says browser verification was pending at that note's timestamp.
+
+### HYDERA relevance
+
+| TorqueVerse reference | Useful study | HYDERA relevance |
+|---|---|---|
+| `assets/toon-city-world.js` | Chunked instancing, simple atlas text/sign geometry, primitive building composition, distance/frustum visibility, world disposal | M02 Rendering & Runtime, M12 Terrain & Building Generator, M13 World Streaming |
+| `assets/toon-city-life.js` | Separate dynamic actor layer, instanced pedestrian/vehicle rendering, seeded population, swept player-vs-traffic collision | M14 Traffic System, M15 Pedestrian/World AI, M29 Performance |
+| `index.html` fixed-step loop and `advanceTime` | Deterministic step hook and browser integration-test interface | M02, M03 Physics Integration, M30 Browser Compatibility & Release |
+| `createBrunoBuggy()` | Procedural low-poly vehicle scene-graph construction | Vehicle visuals/asset pipeline |
+| `updatePlayer(dt)` | Arcade driving feel, drift/nitro/airborne feedback; compare against HYDERA's Rapier controller rather than replacing it | M05 Vehicle Physics, M08 Driving Mechanics |
+| camera update | Four camera modes, speed FOV, smooth follow and manual orbit | M06 Camera System |
+| `PersistenceManager` | Browser-local record/settings persistence and menu update pattern | M24 Save/Profile |
+| Web Audio synthesizers | Procedural engine/effects/music patterns | M16 Environment & Audio |
+| Playwright check script | State hooks, deterministic simulated time, mobile viewport/touch, resource-leak regression | M30 Browser Compatibility & Release |
+
+### What TorqueVerse does not provide for HYDERA
+
+- No OSM/Overpass ingestion, Copernicus DEM, EPSG:32644 projection, GIS preprocessing, sector-grid exports or geographically accurate Madhavpur/Rainford City.
+- Its road layout is a hand-authored regular grid, not a topologically connected urban road graph derived from source data.
+- No Rapier vehicle/rigid-body simulation was identified; the player movement is a custom arcade controller.
+- No city-wide routing/network graph, lane-level traffic routing, complex intersections, traffic lights with route-aware agents or pedestrian navmesh/pathfinding was established.
+- It does not implement HYDERA's heat-per-car ownership/decay, police search/disptach/pursuit system, roadblock strategy, career economy or story continuity.
+- No multiplayer implementation was found in the inspected files, despite multiplayer appearing as a possible future improvement in README.
+- No production asset pipeline, externally-authored 3D vehicle catalogue, large-world streaming or real geographic terrain system is included.
+
+### Licensing and reuse precautions
+
+- Root `LICENSE` contains the MIT License, copyright 2026 Ebinezer. Code reuse is permitted under its conditions, including retaining copyright and permission notices.
+- No separate asset provenance catalogue was found. The city and buggy are generated from code primitives; the repository README refers to banner/demo/screenshot/trailer media that are not present in the inspected recursive tree (the tree contains a PNG named `creators victory.png`). Check provenance and rights for each media item before reuse.
+- Three.js r128 is a third-party CDN dependency with its own license and version lifecycle; that is separate from the repository's MIT notice.
+- Preserve the source MIT notice in any substantial adapted code, document source paths and changes, and do not assume third-party fonts/images/media inherit the repository license.
+
+### Verification limits
+
+- **Inspected:** yes — complete repository tree; complete README, license, progress note, review note, PWA/config files, city modules and test source; full `index.html` fetched and reviewed in focused source sections.
+- **Build checked:** no — no package manifest/build setup in the complete tree; no local install/build performed.
+- **Tests checked:** no — Playwright test script was read but not executed.
+- **Runtime checked:** no — game was not launched in a browser during this study.
+- **License checked:** root MIT file read; external CDN and media rights remain separate.
+- **Adopted in HYDERA:** no. Reference only; no code/assets copied.
+
+### Follow-up study before adopting ideas
+
+1. Inspect complete `toon-city-life.js` and all remaining relevant `index.html` systems against HYDERA requirements before designing an integration.
+2. Compare the city chunk/camera frustum culling with HYDERA's larger sector streaming and profile both.
+3. Compare the city life module's fixed-route vehicle loops and pedestrian movement with a real road graph and intersection/lane ownership.
+4. Reproduce the test script on a local copy and run Playwright on desktop Chromium plus actual Android browsers; record performance, rendering counts, crashes and device heat.
+5. Treat its fixed-step arcade movement as a feel reference only; retain the planned Rapier-based HYDERA physics boundary.
+6. Check all media files and third-party libraries' rights separately before any reuse.
+
+
+## 5. Future repository entries
 
 Add new references below using the same structure. Keep one distinct entry per repository; do not merge findings from similarly named repositories.
 
@@ -294,3 +388,4 @@ Add new references below using the same structure. Keep one distinct entry per r
 | `marginsystems/racing-game-starter` | Browser drift racer; vehicle simulation and rendering | Inspected | This document, Section 1 |
 | `ArnayG/redline` | Dependency-free multi-mode browser racer; vehicle dynamics, track math, AI, rendering, career and WebRTC | Inspected | This document, Section 2 |
 | `Avinashukla960/3d-Car-game` | Single-file Three.js driving prototype; procedural obstacles and NPC state machines | Inspected | This document, Section 3 |
+| `Ebinezer-cloud/TorqueVerse-3D` | Multi-mode Three.js racer; instanced cartoon city, traffic/pedestrians and Playwright checks | Inspected | This document, Section 4 |
