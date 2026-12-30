@@ -549,7 +549,90 @@ These are source-inspection findings, not claims of runtime-observed failures.
 4. Calibrate speed against a documented world scale.
 5. Keep circuit splines separate from Rainford's branching OSM-derived road graph.
 
-## 7. Future repository entries
+
+## 7. iniGlowee/threejs-game-optimization
+
+**Status: Inspected**
+
+- Repository: https://github.com/iniGlowee/threejs-game-optimization
+- Branch: main; inspected tree commit: 23bdbe77eb232a5380cc13a7242372b3d0f6bee2
+- Commit date: 2026-09-17; research date: 2026-12-31.
+- Complete tree: 7 files — .gitattributes, .gitignore, LICENSE, README.md, and three snippets. No game assets are included.
+- Full README (319 lines), LICENSE and all three snippets were inspected.
+- Purpose: practical optimization white paper from the AE1 ("Angel's Egg") browser Three.js engine, not a playable game or complete engine.
+
+### Reported measurements (source-scene-specific)
+
+The README reports these before/after values for its content-heavy dev-room scene:
+- p99 frame time: 21.5 ms → 13.7 ms.
+- Texture VRAM: approximately 800 MB → 120 MB overall, with a separate texture-focused figure of approximately 550 MB → 20 MB.
+- One-scene build size: 667 MB → 362 MB.
+- Boot JS heap: approximately 1.5 GB → 0.87 GB.
+- A town scene with about 140 building/prop materials reports distinct shader programs 11 → 6 after removing unnecessary KHR_materials_specular.
+- The diet cache example reports a warm rebuild around 7.6 seconds after a cold encode taking minutes.
+
+These are claims measured by the repository author on their own scenes, not HYDERA benchmarks or guarantees.
+
+### Six techniques and implementation details
+
+1. **Measure before optimizing — renderer.info.** Track render calls, triangles, live textures, geometries and compiled program count. Pair with rolling frame-time sampling using performance.now() and p50/p99 windows. The README gives rough targets (low hundreds draw calls, single/low-double digit programs, texture memory below a few hundred MB) as heuristics, not hard platform limits.
+2. **Cap pixel ratio.** Set renderer pixel ratio to min(devicePixelRatio, 1.5) to reduce fragment workload on high-density screens. HYDERA should make the cap adaptive/quality-configurable and profile on actual target Android devices rather than treating 1.5 as universal.
+3. **Reduce shader programs/material cost.** Remove glTF KHR_materials_specular only from materials that do not need specular strength/color or other physical-only features, allowing GLTFLoader to use MeshStandardMaterial rather than MeshPhysicalMaterial. Keep the extension when visually required. Validate renderer.info.programs before/after.
+4. **Freeze static object matrices.** After final placement, update each static child matrix once and set matrixAutoUpdate=false. Do not freeze roots whose transforms are moved, or trees containing bones/skinned meshes/animated transforms. Re-enable matrix updates for moving children (e.g. doors). This can reduce CPU transform bookkeeping but does not reduce draw calls or vertex count.
+5. **Accelerate raycasts with BVH and candidate pruning.** Use three-mesh-bvh to build a bounds tree on repeatedly raycast static geometry and install acceleratedRaycast. Separately maintain a cached flat list of visible non-skinned meshes; invalidate it with a dirty flag after add/remove/show/hide/geometry changes. Excluding SkinnedMesh avoids expensive CPU skinning during raycast in the cited Three.js versions. BVH building has memory/build cost; apply only to queried geometry and measure.
+6. **Near-plane Bayer dither fade.** Inject a screen-space 4×4 Bayer threshold test into lit materials via onBeforeCompile, using vViewPosition and fragment discard to fade nearby occluders without alpha blending, transparency sorting or disabling depth writes. Source helper explicitly guards supported lit material types because MeshBasicMaterial lacks vViewPosition; fadingTwin clones and caches a material variant in a WeakMap. This is a camera-occlusion effect, not a general scene optimization; shader chunk/version changes require compatibility testing.
+
+### Snippets inspected
+
+- snippets/near-fade.js: exports FADE_GONE=1.2, FADE_FULL=3.2, injectNearFade(shader), and fadingTwin(material). Inserts shader code after clipping_planes_fragment; guards MeshStandard/Physical/Phong/Toon/Lambert. The material clone is cached per base material.
+- snippets/static-perf.js: imports Three.js and three-mesh-bvh; installBVH() patches BufferGeometry/ Mesh prototypes; freezeStatic(root,{bvh=true}) aborts on any Bone or SkinnedMesh, freezes child matrices and attempts BVH construction; StaticRaycaster caches visible non-skinned Mesh candidates, invalidated explicitly with markDirty(), and performs non-recursive raycasts.
+- snippets/strip-specular.mjs: dependency-free Node script edits glTF JSON or GLB JSON chunk to remove KHR_materials_specular from material extensions and extensionsUsed/Required, preserving the remaining GLB chunk bytes. Supports input and optional output paths.
+
+### Source-level caveats to validate before adoption
+
+- static-perf's StaticRaycaster filters each candidate by its own visible flag but does not explicitly reject descendants of invisible parents; raycast candidate invalidation is manual, so missed markDirty() calls can leave stale candidates.
+- freezeStatic skips an entire root if any Bone or SkinnedMesh occurs anywhere below it; this is conservative and can leave unrelated static children unfrozen.
+- installBVH patches global Three.js prototypes; this must be coordinated with the project's Three.js version and any other raycast implementations. Dispose bounds trees when geometries are disposed/replaced.
+- near-fade depends on specific shader chunks and vViewPosition, so onBeforeCompile behaviour and program-cache identity need testing against HYDERA's selected Three.js release.
+- strip-specular deliberately changes material semantics; only apply to vetted exports. Its GLB writer assumes the JSON chunk is first and preserves subsequent chunk bytes; test unusual/multi-chunk GLB inputs before using it as a batch pipeline.
+- KTX2 compression requires matching KTX2Loader/transcoder assets and a build pipeline. Alpha-cutout textures need special treatment (the README advises keeping hard cutouts as PNG/downscaled and bleeding opaque colour into transparent texels before mipmapping).
+- The README says work was developed against Three.js r0.18x; examples should be checked against HYDERA's pinned release.
+
+### HYDERA relevance
+
+| Technique/source | HYDERA module |
+|---|---|
+| renderer.info + p50/p99 sampler | M02, M29, M30 |
+| pixel-ratio cap and adaptive quality | M02, M29, M30 |
+| glTF material audit / selective physical-to-standard simplification | M12, M29 |
+| freeze static transforms for non-animated building/prop subtrees | M12, M13, M29 |
+| BVH raycast + cached candidates | M03, M06, M11, M12, M29 |
+| near-camera dither fade | M06, M12 |
+| KTX2/Basis + content-hash build cache | M01, M12, M29, M30 |
+| strip-specular tool | M01 tooling / asset pipeline; only after material audit |
+
+### License and verification
+
+- Root LICENSE was read: MIT, copyright 2026 threejs-game-optimization contributors. Retain copyright/permission notice for reuse.
+- No game assets are present.
+- Inspected: complete tree, README, LICENSE, all three snippets and latest commit metadata.
+- Build checked: no — repository has no package manifest or app build.
+- Tests checked: no test suite was present.
+- Runtime checked: no playable runtime was present.
+- Adopted in HYDERA: no code/tools copied; techniques documented for evaluation only.
+
+### Recommended HYDERA adoption order
+
+1. Establish renderer.info counters and p50/p95/p99 frame-time baseline before other optimizations.
+2. Set a sensible default pixel-ratio cap and expose quality levels; benchmark on target phones.
+3. Audit static scene graphs and safely freeze only truly static transforms.
+4. Add raycast candidate ownership/caching and BVHs only to geometry with repeated ray queries.
+5. Add texture compression and content-hash caching when real glTF assets enter the pipeline.
+6. Consider material simplification and near-camera dither only after visual comparison and shader compatibility tests.
+
+Do not treat the paper's numbers as HYDERA acceptance thresholds. HYDERA must establish its own device-specific budgets and compare each optimization against a reproducible baseline.
+
+## 8. Future repository entries
 
 Add new references below using the same structure. Keep one distinct entry per repository; do not merge findings from similarly named repositories.
 
@@ -561,3 +644,4 @@ Add new references below using the same structure. Keep one distinct entry per r
 | `Ebinezer-cloud/TorqueVerse-3D` | Multi-mode Three.js racer; instanced cartoon city, traffic/pedestrians and Playwright checks | Inspected | This document, Section 4 |
 | `prashant371/velocity-rush` | Modular Three.js circuit racer; custom arcade vehicle, Catmull-Rom tracks, racing AI, garage, weather and audio | Inspected | This document, Section 5 |
 | `wayneeffect/Gemini-3D-Car-Racing-Game` | Single-file Three.js racer; TubeGeometry circuit, primitive car, scalar arcade motion and chase camera | Inspected | This document, Section 6 |
+| `iniGlowee/threejs-game-optimization` | Browser Three.js optimization white paper; renderer metrics, pixel ratio, shaders, static transforms, BVH raycasts, dither fade and KTX2 pipeline | Inspected | This document, Section 7 |
