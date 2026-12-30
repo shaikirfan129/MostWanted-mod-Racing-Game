@@ -185,6 +185,21 @@ Evaluate this reference only for its circuit-racing subsystems and supporting br
 
 Important source caveats: the update loop is delta-scaled but not a fixed-step accumulator; some update paths use inconsistent time units. The physics uses spline-corridor confinement and simplified car-car collision, not a general rigid-body solver. Nine environments are authored circuit themes, not real city maps. README declares MIT, but the root LICENSE file was absent, so code reuse requires licence confirmation. No code or assets have been adopted.
 
+
+## 9C. External implementation reference: Gemini 3D Car Racing Game
+
+Research record: [wayneeffect/Gemini-3D-Car-Racing-Game](https://github.com/wayneeffect/Gemini-3D-Car-Racing-Game), documented in `docs/research/REPOSITORY_REFERENCE_LIBRARY.md`, Section 6.
+
+Treat this as a minimal single-file Three.js prototype, useful for studying basic scene composition and chase-camera setup—not as a reusable game foundation.
+
+- M01/M02: minimal HTML + Three.js r128 scene, camera, lights, renderer and resize handling.
+- M06: heading-relative chase camera with position interpolation; improve smoothing with delta-aware behaviour and obstruction handling.
+- M08: scalar acceleration/braking/steering is only an arcade-feel baseline; its controls are frame-rate dependent and must not replace the planned Rapier-backed vehicle controller.
+- M11/M25: Catmull-Rom control points can describe a closed race loop. Its flattened TubeGeometry is a visual shortcut; HYDERA needs road ribbons, boundaries, junctions and collision geometry derived from the road graph.
+- M12/M29: shared primitive geometry/material is a basic resource-reuse pattern; evaluate instancing and spatial chunking for city scale.
+
+Do not use its tube track as an urban road-network representation, its scalar motion as vehicle physics, or its random scenery as reproducible world generation. The repository has a root MIT License; Three.js remains a separately licensed CDN dependency. No code/assets have been adopted.
+
 ## 10. Current project status
 
 | Area | Status |
