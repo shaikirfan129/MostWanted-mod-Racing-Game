@@ -19,8 +19,7 @@ This folder contains the acquisition specification and reproducible extraction t
 - `queries/*.ql`: thematic Overpass QL queries.
 - `scripts/download_osm_overpass.py`: endpoint-fallback downloader.
 - `scripts/validate_osm.py`: initial JSON integrity checks.
-- `sectors/madhavpur_500m_sectors.geojson`: projected-grid sector polygons in WGS84.
-- `sectors/sector_summary.json`: sector count and grid metadata.
+- `sectors/sector_summary.json`: sector count and grid metadata. Sector polygon GeoJSON is a pending generated artifact, not included in this commit.
 - `attribution_and_licenses.md`: licensing/attribution register.
 
 ## Acquire OSM data locally
