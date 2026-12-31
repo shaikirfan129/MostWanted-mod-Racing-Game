@@ -7,6 +7,8 @@
 
 This is the working development contract. It defines the order of work, module boundaries, verification gates and current baseline. Update it when a decision is explicitly approved or a module passes its acceptance checks.
 
+**Full module-by-module roadmap:** [`docs/modules/MODULE_MASTER_PLAN.md`](../modules/MODULE_MASTER_PLAN.md). That document expands M00–M30 with goals, ownership, dependencies, deliverables, acceptance criteria, cross-module contracts, performance strategy and completion rules. This file remains the concise development status/contract index.
+
 ## 1. Product target
 
 Build a browser-first open-world street-racing game playable in desktop and Android browsers from one TypeScript codebase.
