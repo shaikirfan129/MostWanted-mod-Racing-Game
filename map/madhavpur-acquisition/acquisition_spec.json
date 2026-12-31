@@ -1,0 +1,115 @@
+{
+  "project": "Rainford City — Madhavpur geographic foundation",
+  "specVersion": "1.0",
+  "studyArea": {
+    "center": [
+      17.4485835,
+      78.3908035
+    ],
+    "coreBBoxWsen": [
+      78.36,
+      17.43,
+      78.42,
+      17.47
+    ],
+    "bufferMeters": 500,
+    "approxBufferedBBoxWsen": [
+      78.3552,
+      17.4255,
+      78.4248,
+      17.4745
+    ]
+  },
+  "crs": {
+    "source": "EPSG:4326",
+    "working": "EPSG:32644",
+    "render": "local ENU metres relative to a documented origin"
+  },
+  "sectors": {
+    "sizeMeters": 500,
+    "fullCoverageCount": 121,
+    "initialPlayableCount": 20,
+    "policy": "The 20 playable sectors are a subset of the 121 full coverage sectors."
+  },
+  "sources": [
+    {
+      "name": "OpenStreetMap",
+      "role": [
+        "roads",
+        "buildings",
+        "landuse",
+        "water",
+        "rail",
+        "paths",
+        "POIs",
+        "infrastructure"
+      ],
+      "access": [
+        "Overpass API",
+        "Geofabrik regional extracts"
+      ],
+      "license": "ODbL 1.0; include attribution and comply with applicable share-alike obligations."
+    },
+    {
+      "name": "Copernicus DEM GLO-30",
+      "role": [
+        "surface elevation",
+        "slope",
+        "terrain visualization"
+      ],
+      "resolutionMeters": 30,
+      "type": "DSM",
+      "access": "Copernicus Data Space Browser/API"
+    },
+    {
+      "name": "ESA WorldCover 2021 v200",
+      "role": [
+        "supplementary land cover"
+      ],
+      "resolutionMeters": 10,
+      "access": "ESA WorldCover data access"
+    },
+    {
+      "name": "Commercial imagery",
+      "role": [
+        "visual QA only"
+      ],
+      "policy": "Do not scrape, redistribute, or derive game geometry unless the provider terms explicitly allow it."
+    }
+  ],
+  "layers": [
+    "roads",
+    "road_centerlines",
+    "intersections",
+    "buildings",
+    "landuse",
+    "water",
+    "green_areas",
+    "rail_metro",
+    "pedestrian_paths",
+    "bridges_tunnels_flyovers",
+    "street_furniture",
+    "POIs",
+    "district_boundary",
+    "streaming_sectors",
+    "traffic_navigation_graph"
+  ],
+  "qualityRules": [
+    "Preserve OSM element type, id, version, timestamp when available, and all original tags.",
+    "Keep downloaded source files immutable; normalized derivatives go in a separate directory.",
+    "Check geometry validity, duplicate IDs, empty geometries, missing road endpoints, out-of-area features and coverage.",
+    "Do not infer building heights when absent; retain null and mark unknown.",
+    "Do not mix generated game objects into source geographic layers.",
+    "Treat GLO-30 as a DSM, not a bare-earth DTM."
+  ],
+  "outputs": [
+    "raw OSM thematic extracts",
+    "original DEM GeoTIFF",
+    "original WorldCover source tiles",
+    "normalized GeoPackage",
+    "sector GeoJSON",
+    "quality_report.json",
+    "source_manifest.json",
+    "attribution_and_licenses.md"
+  ]
+}
